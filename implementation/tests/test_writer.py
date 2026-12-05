@@ -212,3 +212,16 @@ def test_an_instruction_that_is_not_about_the_title_leaves_the_title_alone(fake_
     fake_ai.reply = '{"title": "A title the AI made up", "post": "A new body."}'
     result = writer.regenerate(ANSWERS, {"title": "Today's Update", "post": "Old body."}, {"extra": "add a thank you to the nurses"})
     assert result["title"] == "Today's Update" and result["post"] == "A new body."
+
+def test_escaped_newlines_are_converted():
+    import json
+
+    reply = json.dumps({
+        "title": "Update",
+        "post": "First paragraph.\\n\\nSecond paragraph."
+    })
+
+    title, post = writer.parse_post(reply)
+
+    assert title == "Update"
+    assert post == "First paragraph.\n\nSecond paragraph."
